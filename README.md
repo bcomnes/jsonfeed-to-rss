@@ -2,7 +2,7 @@
 
 [![npm version][npm-badge]][npm] [![build status][ci-badge]][ci] [![downloads][downloads-badge]][downloads] [![neostandard JavaScript style][style-badge]][style]
 
-Convert a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) document to RSS 2.0.
+Convert a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) document to RSS 2.0 or Atom 1.0.
 JSON Feed 1.0 and non-standard version URLs are rejected.
 
 The converter supports current Apple Podcasts RSS metadata, all 31 active [Podcasting 2.0 namespace](https://podcastindex.org/namespace/1.0) tags, Dublin Core author names, and `content:encoded` HTML.
@@ -12,7 +12,7 @@ See the cited [podcast specification support matrix](PODCAST-SPEC.md) for the ex
 
 ## Installation
 
-This package is ESM-only and requires Node.js 20.19 or newer.
+This package is ESM-only and requires Node.js `^22.13.0 || >=24`.
 See the [migration guide](MIGRATION.md) when upgrading from the CommonJS and JSON Feed 1.0 release.
 
 ```console
@@ -48,7 +48,25 @@ The lower-level object representation is also available as an open deep import.
 import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
-## Options
+## Atom output
+
+RSS is the default.
+Pass `{ format: 'atom' }` to generate Atom XML instead, or import the named `jsonfeedToAtom` function.
+
+```js
+import jsonfeedToRSS, { jsonfeedToAtom } from 'jsonfeed-to-rss'
+
+const atom = jsonfeedToRSS(feed, { format: 'atom' })
+// Equivalent: jsonfeedToAtom(feed)
+```
+
+Atom requires `title` and `feed_url` but not `home_page_url`.
+Its `feedURLFn(url, feed)` option controls the feed ID and self URL and defaults to replacing `.json` with `.xml`.
+Atom retains all attachments as enclosure links and does not emit the RSS podcast extensions.
+The standalone `jsonfeed-to-atom` package is a compatibility wrapper; new callers should use this package directly.
+To access the Atom object representation, import `jsonfeed-to-rss/jsonfeed-to-atom-object.js`.
+
+## RSS options
 
 ```js
 const options = {
@@ -205,7 +223,7 @@ Include `.js` in ESM subpath imports.
 ## Field mappings
 
 The first item attachment becomes the RSS enclosure.
-`item.content_html` becomes a CDATA-encoded `content:encoded` node.
+`item.content_html` becomes escaped XML text in `content:encoded`, preserving the HTML string when read by an XML parser.
 `item.content_text`, or readable plain text derived from `content_html`, becomes the RSS description.
 `item.authors[0].name` falls back to `feed.authors[0].name` for `dc:creator`.
 The deprecated singular JSON Feed `author` field remains a compatibility fallback, but `authors` takes precedence.

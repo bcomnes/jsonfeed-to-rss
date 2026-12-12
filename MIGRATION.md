@@ -8,7 +8,7 @@ Most applications need to update their import syntax, feed version, and author f
 | Before | After | Migration action |
 | --- | --- | --- |
 | CommonJS package | ESM-only package | Replace `require()` with `import`, or use dynamic `import()` from CommonJS. |
-| Older Node.js releases | Node.js 20.19 or newer | Upgrade the application runtime before updating the package. |
+| Older Node.js releases | Node.js `^22.13.0 || >=24` | Upgrade the application runtime before updating the package. |
 | JSON Feed 1.0 | JSON Feed 1.1 only | Set the exact 1.1 version URL and update deprecated fields. |
 | `author` as the primary author field | `authors[0]` takes precedence | Publish an `authors` array at feed and item level. |
 | Inferred converter types only | Public schema and converter types | Import types from `jsonfeed-to-rss/types.js`. |
@@ -20,12 +20,9 @@ Most applications need to update their import syntax, feed version, and author f
 
 ## Requirements
 
-- Node.js 20.19 or newer
+- Node.js `^22.13.0 || >=24`
 - npm 10 or newer when installing or publishing the package
 - An ESM application, or a CommonJS application that loads the package with dynamic `import()`
-
-Repository contributors use a newer development toolchain than package consumers.
-The repository's `devEngines` currently require Node.js 24 and npm 11 for development and release commands.
 
 ## Move from `require()` to `import`
 
@@ -49,7 +46,8 @@ The named export is also available:
 import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 ```
 
-If the calling application still uses CommonJS, load the package asynchronously:
+On supported Node.js versions, `require('jsonfeed-to-rss').default` accesses the ESM default export.
+CommonJS callers can also load it asynchronously:
 
 ```js
 async function convertFeed (feed, options) {
@@ -58,7 +56,6 @@ async function convertFeed (feed, options) {
 }
 ```
 
-Any CommonJS function that calls the converter must now be asynchronous or receive the imported function from another module.
 
 ## Update feeds to JSON Feed 1.1
 
@@ -232,12 +229,13 @@ import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
 The package intentionally does not define an export map, so files included in the published package remain available to deep imports.
-Only the root entry point, `types.js`, and `jsonfeed-to-rss-object.js` are documented public entry points.
+The root entry point, `types.js`, `jsonfeed-to-rss-object.js`, and `jsonfeed-to-atom-object.js` are documented public entry points.
 Other deep imports are open for compatibility but are not guaranteed to remain stable.
 
 ## Generated RSS differences
 
-The original `content_html` value is still written to `content:encoded` as CDATA.
+The original `content_html` value is written to `content:encoded` as escaped XML text instead of CDATA.
+XML parsers recover the original HTML, including literal sequences such as `]]>` and HTML character references.
 The fallback RSS `description`, generated title, and iTunes summary fields now use `html-to-text` when plain text is not supplied.
 
 This change decodes HTML character references instead of emitting strings such as `&amp;#8220;`.
@@ -247,10 +245,12 @@ Applications that compare complete RSS strings or store golden snapshots should 
 Consumers that parse RSS as XML should see equivalent structure with more accurate plain text.
 
 XML serialization now uses `xmlbuilder2` instead of the maintenance-only `xmlbuilder` package.
-The converter's existing RSS fixtures remain well-formed and preserve the established element and CDATA structure.
 
-If `content_html` can contain the literal CDATA closing sequence `]]>`, test that input before upgrading.
-`xmlbuilder2` 4.0.3 rejects that sequence instead of splitting it automatically, unlike the previous serializer.
+## Atom output
+
+To replace `jsonfeed-to-atom`, upgrade your feed to JSON Feed 1.1 and call `jsonfeedToRSS(feed, { ...options, format: 'atom' })`.
+The named `jsonfeedToAtom(feed, options)` export provides the same output without selecting a format.
+Atom does not require `home_page_url` and does not emit RSS podcast tags.
 
 ## Dependency and tooling changes
 
@@ -262,7 +262,7 @@ The repository now uses `node:test`, Neostandard, Node's built-in coverage, JSDo
 
 ## Upgrade checklist
 
-1. Upgrade production to Node.js 20.19 or newer.
+1. Upgrade production to Node.js `^22.13.0 || >=24`.
 2. Replace synchronous `require()` calls with ESM imports or asynchronous dynamic imports.
 3. Change the feed version to `https://jsonfeed.org/version/1.1`.
 4. Add `authors` arrays and keep `author` only when older readers still need it.

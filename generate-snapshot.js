@@ -1,7 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import jsonfeedToRSS from './index.js'
+import jsonfeedToRSS, { jsonfeedToAtom } from './index.js'
+import jsonfeedToAtomObject from './jsonfeed-to-atom-object.js'
 import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
 
+const atomFeed = await readJSON('./snapshots/atom-feed.json')
 const extendedFeed = await readJSON('./snapshots/extended-feed.json')
 const readmeFeed = await readJSON('./snapshots/readme-feed.json')
 const podcastFeed = await readJSON('./snapshots/podcast-feed.json')
@@ -12,6 +14,8 @@ const undatedAuthorOptions = { copyright: '© 2018 ' }
 const rssObject = jsonfeedToRSSObject(extendedFeed, datedOptions)
 
 await Promise.all([
+  writeFile('./snapshots/atom-object.json', JSON.stringify(jsonfeedToAtomObject(atomFeed), null, 2) + '\n'),
+  writeFile('./snapshots/atom.xml', jsonfeedToAtom(atomFeed)),
   writeFile('./snapshots/extended-feed-rss.xml', jsonfeedToRSS(extendedFeed, datedOptions)),
   writeFile(
     './snapshots/extended-feed-rss.json',
@@ -28,7 +32,7 @@ await Promise.all([
   )
 ])
 
-console.log('Updated RSS snapshots')
+console.log('Updated RSS and Atom snapshots')
 
 /**
  * @param {string} path

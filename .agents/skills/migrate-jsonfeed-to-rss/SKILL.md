@@ -21,7 +21,7 @@ Do not invent missing podcast artwork, categories, enclosure sizes, ownership ad
 
 ## Update the runtime and imports
 
-Require Node.js 20.19 or newer wherever the application declares or tests its production runtime.
+Require Node.js `^22.13.0 || >=24` wherever the application declares or tests its production runtime.
 Replace a CommonJS load with an ESM import when the caller is ESM:
 
 ```js
@@ -41,7 +41,7 @@ import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
 The package intentionally omits an export map.
-Treat the root entry point, `types.js`, and `jsonfeed-to-rss-object.js` as the documented public entry points.
+Treat the root entry point, `types.js`, `jsonfeed-to-rss-object.js`, and `jsonfeed-to-atom-object.js` as the documented public entry points.
 
 ## Migrate inputs to JSON Feed 1.1
 
@@ -124,7 +124,7 @@ Keep value recipients, splits, remote items, and live-item fallback links ground
 - Review snapshots semantically before regenerating them.
 - Parse representative output as XML in addition to comparing strings.
 - Test content containing the literal CDATA terminator `]]>` when such input is possible.
-- Treat rejection of `]]>` as an xmlbuilder2 compatibility limitation rather than silently changing input.
+- Verify that escaped `content:encoded` text parses back to the original HTML, including `]]>` and literal HTML entities.
 
 ## Validate the migration
 
@@ -133,7 +133,7 @@ Keep value recipients, splits, remote items, and live-item fallback links ground
 3. Test current Apple requirements and every Podcasting 2.0 structure the application uses.
 4. Parse representative output and inspect changed XML semantically.
 5. Run the application's complete test, lint, and typecheck commands.
-6. Test on Node.js 20 when the repository supports a runtime matrix.
+6. Test on Node.js 22 when the repository supports a runtime matrix.
 7. Inspect the dependency and lockfile diff for unrelated upgrades.
 8. Confirm deprecated version URLs and unintended singular-author builders are gone.
 9. Confirm historical Apple tags remain only where `legacyITunesTags` is an intentional temporary bridge.

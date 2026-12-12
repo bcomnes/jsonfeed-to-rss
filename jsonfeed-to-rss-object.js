@@ -186,7 +186,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
         'dc:creator': getAuthorName(item) || getAuthorName(jf),
         description: item.content_text || (item.content_html ? htmlToPlainText(item.content_html) : null),
         'content:encoded': item.content_html
-          ? { '#cdata': item.content_html }
+          ? { '#text': item.content_html }
           : null,
         category: item.tags,
         guid: {

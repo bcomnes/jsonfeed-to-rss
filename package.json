@@ -1,43 +1,33 @@
 {
   "name": "jsonfeed-to-rss",
-  "description": "Convert a JSON Feed 1.1 document to RSS",
+  "description": "Convert a JSON Feed 1.1 document to RSS 2.0 or Atom 1.0",
   "version": "3.0.8",
   "author": "Bret Comnes <bcomnes@gmail.com> (https://bret.io)",
   "bugs": {
     "url": "https://github.com/bcomnes/jsonfeed-to-rss/issues"
   },
   "dependencies": {
-    "html-to-text": "^10.0.0",
-    "sentence-splitter": "^5.0.1",
-    "xmlbuilder2": "^4.0.3"
+    "html-to-text": "^10.0.1",
+    "sentence-splitter": "^5.1.0",
+    "xmlbuilder2": "^5.1.1"
   },
   "devDependencies": {
     "@types/html-to-text": "^9.0.4",
-    "@types/node": "^20.19.0",
-    "@voxpelli/tsconfig": "^16.1.0",
+    "@types/node": "^26.6.12",
+    "@voxpelli/tsconfig": "^17.0.0",
+    "@xmldom/xmldom": "^0.9.12",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "json-schema-to-typescript": "^15.0.4",
-    "neostandard": "^0.13.0",
-    "npm-run-all2": "^9.0.0",
+    "eslint": "^10.17.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "neostandard": "^0.14.2",
+    "npm-run-all2": "^9.1.0",
     "releasearoni": "^0.2.0",
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   },
   "engines": {
-    "node": ">=20.19",
+    "node": "^22.13.0 || >=24",
     "npm": ">=10"
-  },
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": ">=24",
-      "onFail": "error"
-    },
-    "packageManager": {
-      "name": "npm",
-      "version": ">=11",
-      "onFail": "error"
-    }
   },
   "homepage": "https://github.com/bcomnes/jsonfeed-to-rss",
   "keywords": [
@@ -51,6 +41,9 @@
     "index.js",
     "index.d.ts",
     "index.d.ts.map",
+    "jsonfeed-to-atom-object.js",
+    "jsonfeed-to-atom-object.d.ts",
+    "jsonfeed-to-atom-object.d.ts.map",
     "jsonfeed-to-rss-object.js",
     "jsonfeed-to-rss-object.d.ts",
     "jsonfeed-to-rss-object.d.ts.map",

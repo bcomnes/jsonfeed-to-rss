@@ -60,7 +60,7 @@
      "dc:creator": "Bret Comnes",
      "description": "A post with some tags.\n\nTags are super cool.",
      "content:encoded": {
-      "#cdata": "<p>A post with some tags.</p>\n\n<p>Tags are super cool.</p>"
+      "#text": "<p>A post with some tags.</p>\n\n<p>Tags are super cool.</p>"
      },
      "category": [
       "foo",
@@ -78,7 +78,7 @@
      "dc:creator": "Bret Comnes",
      "description": "Attachments & Escapes",
      "content:encoded": {
-      "#cdata": "<p>Attachments & Escapes</p>"
+      "#text": "<p>Attachments & Escapes</p>"
      },
      "guid": {
       "#text": "https://example.com/empty-attatchments-2018-04-11T22:06:43.000Z",
@@ -100,7 +100,7 @@
      "dc:creator": "Bret Comnes",
      "description": "Empty attachments",
      "content:encoded": {
-      "#cdata": "<p>Empty attachments</p>"
+      "#text": "<p>Empty attachments</p>"
      },
      "guid": {
       "#text": "https://example.com/empty-attatchments-2018-04-10T22:06:43.000Z",
@@ -114,7 +114,7 @@
      "dc:creator": "Bret Comnes",
      "description": "A post with no URL!!",
      "content:encoded": {
-      "#cdata": "<p>A post with no URL!!</p>"
+      "#text": "<p>A post with no URL!!</p>"
      },
      "guid": {
       "#text": "https://example.com/some-external-link2-2018-04-09T22:06:43.000Z",
@@ -128,7 +128,7 @@
      "dc:creator": "Mr Guy",
      "description": "A post with an author",
      "content:encoded": {
-      "#cdata": "<p>A post with an author</p>"
+      "#text": "<p>A post with an author</p>"
      },
      "guid": {
       "#text": "https://example.com/some-external-link2rfdsfa-2018-04-08T22:06:43.000Z",
@@ -150,7 +150,7 @@
      "dc:creator": "Bret Comnes",
      "description": "Hello, world!",
      "content:encoded": {
-      "#cdata": "<p>Hello, world!</p>"
+      "#text": "<p>Hello, world!</p>"
      },
      "guid": {
       "#text": "https://bret.io/my-blog-post-2018-04-07T22:06:43.000Z",
