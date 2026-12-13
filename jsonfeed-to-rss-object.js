@@ -264,15 +264,9 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
  * @returns {ITunesChannelData}
  */
 function mergeITunesData (base, override) {
-  const owner = base?.owner || override.owner
-    ? { ...base?.owner, ...override.owner }
-    : undefined
-
-  return {
-    ...base,
-    ...override,
-    ...(owner ? { owner } : {})
-  }
+  const merged = { ...base, ...override }
+  if (base?.owner || override.owner) merged.owner = { ...base?.owner, ...override.owner }
+  return merged
 }
 
 /**
