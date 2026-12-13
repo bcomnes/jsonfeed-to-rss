@@ -7,7 +7,7 @@ Most applications need to update their import syntax, feed version, and author f
 
 | Before | After | Migration action |
 | --- | --- | --- |
-| CommonJS package | ESM-only package | Replace `require()` with `import`, or use dynamic `import()` from CommonJS. |
+| CommonJS package | ESM-only package | Prefer `import`, or use the CommonJS interop options below. |
 | Older Node.js releases | Node.js `^22.13.0 || >=24` | Upgrade the application runtime before updating the package. |
 | JSON Feed 1.0 | JSON Feed 1.1 only | Set the exact 1.1 version URL and update deprecated fields. |
 | `author` as the primary author field | `authors[0]` takes precedence | Publish an `authors` array at feed and item level. |
@@ -22,7 +22,10 @@ Most applications need to update their import syntax, feed version, and author f
 
 - Node.js `^22.13.0 || >=24`
 - npm 10 or newer when installing or publishing the package
-- An ESM application, or a CommonJS application that loads the package with dynamic `import()`
+- An ESM application, or a CommonJS application using one of the interop options below
+
+The engine range describes compatibility, not recommended production releases.
+Prefer an active Node.js LTS line for production.
 
 ## Move from `require()` to `import`
 
@@ -46,8 +49,7 @@ The named export is also available:
 import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 ```
 
-On supported Node.js versions, `require('jsonfeed-to-rss').default` accesses the ESM default export.
-CommonJS callers can also load it asynchronously:
+If the caller must stay CommonJS, prefer asynchronous `import()` when the call site permits it:
 
 ```js
 async function convertFeed (feed, options) {
@@ -56,6 +58,13 @@ async function convertFeed (feed, options) {
 }
 ```
 
+If the CommonJS call must stay synchronous, [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) on supported Node.js versions returns this package's module namespace:
+
+```js
+const jsonfeedToRSS = require('jsonfeed-to-rss').default
+```
+
+This works because the package's ESM dependency graph is synchronous; it is not a separate CommonJS build.
 
 ## Update feeds to JSON Feed 1.1
 
@@ -95,9 +104,11 @@ After:
 }
 ```
 
-JSON Feed 1.1 deprecates the singular `author` field in favor of `authors`.
-The converter still accepts `author` as a compatibility fallback, but prefers the first entry in `authors` when both fields are present.
-The same precedence applies to item authors.
+[JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/#deprecations) deprecates the singular `author` field but still permits it.
+Use `authors` for new feeds, even for a single author.
+If an existing feed needs compatibility with a reader that only understands `author`, publish both fields and derive `author` from `authors[0]` at the feed or item level as needed.
+For RSS, the converter takes the first `authors` entry at each level, falling back to the deprecated field if there is no first entry.
+Atom preserves the `authors` array and uses the deprecated field only when the array is absent.
 
 The 1.1 `language` field becomes the default RSS channel language when the `language` option is not supplied.
 
@@ -145,7 +156,7 @@ When `_itunes` is present or `itunes` is enabled, the converter requires a show 
 Every podcast enclosure must have `url`, `mime_type`, and `size_in_bytes`.
 Episode and season values must be positive integers, and serial shows require `_itunes.episode` for every attached episode.
 
-The preferred category shape supports Apple's current maximum of two category and subcategory pairs:
+The preferred category shape supports up to two category and subcategory pairs, in primary-then-secondary order:
 
 ```json
 {
@@ -159,13 +170,17 @@ The preferred category shape supports Apple's current maximum of two category an
 ```
 
 The singular `_itunes.category` and `_itunes.subcategory` fields remain accepted as deprecated compatibility inputs.
-Categories are now validated against [Apple's current category list](https://podcasters.apple.com/support/1691-apple-podcasts-categories), so replace removed legacy values before upgrading.
-The obsolete `podcast-categories` runtime dependency has been replaced by an audited in-repository category table.
+Categories are now validated against [Apple's current category list](https://podcasters.apple.com/support/1691-apple-podcasts-categories) rather than the old `podcast-categories` dependency.
+The removed top-level category in `podcast-categories@2.0.0` is `Games & Hobbies`; `Leisure` is the closest current match.
+`Automotive`, `Aviation`, `Hobbies`, and `Video Games` are still valid under `Leisure`.
+For `Other Games`, consider `Leisure` → `Games` if it fits the show.
+Review proposed replacements against the show's subject before publishing; the converter rejects unsupported pairs rather than silently recategorizing the show.
 
 Current Apple output uses the boolean strings `true` and `false` for `itunes:explicit`.
 Descriptions observe Apple's 4,000-byte limit rather than counting UTF-16 code units, and truncation does not split a Unicode code point.
 `_itunes.new_feed_url` is emitted as the destination URL exactly as supplied and is no longer transformed through `feedURLFn`.
-Show artwork no longer falls back to the JSON Feed `icon`, because Apple's artwork requirements are different.
+Show artwork no longer falls back to the JSON Feed `icon`.
+Supply an Apple-compliant `_itunes.image` URL and check the actual asset against the [show cover and episode art requirements](PODCAST-SPEC.md#apple-podcasts-behavior); the converter does not download or inspect artwork.
 
 Apple no longer supports `itunes:owner`, and its current tag reference no longer includes `itunes:summary`, `itunes:subtitle`, item-level `itunes:author`, or `itunes:isClosedCaptioned`.
 These historical tags are disabled by default.
@@ -189,12 +204,13 @@ Review the cited [Apple behavior notes](PODCAST-SPEC.md#apple-podcasts-behavior)
 ## Add Podcasting 2.0 metadata
 
 The new `_podcast` extension supports every active tag in the [Podcasting 2.0 namespace](https://podcastindex.org/namespace/1.0).
+It complements rather than replaces `_itunes`: keep Apple's required metadata for Apple Podcasts submission and add `_podcast` where you want open namespace features.
 The converter emits `xmlns:podcast` when a channel or item `_podcast` object is present, or when `podcast: true` is supplied.
 
 ```json
 {
   "_podcast": {
-    "guid": "917393e3-1b1e-5cef-ace4-edaa54e1f810",
+    "guid": "adffe617-8229-5e06-88ab-4462d83fc403",
     "medium": "podcast"
   },
   "items": [
@@ -215,6 +231,8 @@ The converter emits `xmlns:podcast` when a channel or item `_podcast` object is 
 }
 ```
 
+The example's optional show GUID is derived from `https://example.com/feed-rss.xml`.
+If your show already has a `podcast:guid`, keep it rather than generating a new one from a changed URL; see [assigning a podcast GUID](PODCAST-SPEC.md#assigning-a-podcast-guid).
 Use `PodcastChannelData` and `PodcastItemData` from `jsonfeed-to-rss/types.js` to construct these extensions.
 The deprecated `podcast:images` element is intentionally unavailable; use the `images` array, which emits the active singular `podcast:image` element.
 All nested value, remote-item, alternate-enclosure, and live-item structures have generated types and runtime serializers.
@@ -263,10 +281,10 @@ The repository now uses `node:test`, Neostandard, Node's built-in coverage, JSDo
 ## Upgrade checklist
 
 1. Upgrade production to Node.js `^22.13.0 || >=24`.
-2. Replace synchronous `require()` calls with ESM imports or asynchronous dynamic imports.
+2. Use ESM imports or asynchronous dynamic imports; use `require('jsonfeed-to-rss').default` only where CommonJS must stay synchronous.
 3. Change the feed version to `https://jsonfeed.org/version/1.1`.
-4. Add `authors` arrays and keep `author` only when older readers still need it.
-5. Confirm every feed has `title`, `feed_url`, and `home_page_url`.
+4. Add `authors` arrays and dual-write `author` only for known legacy readers.
+5. Confirm every feed has `title` and `feed_url`, plus `home_page_url` for RSS.
 6. Add `.js` to documented deep-import specifiers.
 7. Update type imports to use `jsonfeed-to-rss/types.js` where useful.
 8. Review RSS snapshots for decoded entities and more readable plain-text formatting.

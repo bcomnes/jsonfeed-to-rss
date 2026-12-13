@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/bcomnes/jsonfeed-to-rss/schemas/apple-podcast-validation.json",
+  "description": "Runtime checks for resolved Apple Podcasts RSS inputs, not a schema for the entire JSON Feed document.",
+  "definitions": {
+    "nonEmptyString": { "type": "string", "not": { "const": "" } },
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "channel": {
+      "type": "object",
+      "required": ["description", "image", "explicit", "categories"],
+      "properties": {
+        "description": { "$ref": "#/definitions/nonEmptyString" },
+        "image": { "$ref": "#/definitions/nonEmptyString" },
+        "explicit": { "type": "boolean" },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["category"],
+            "properties": {
+              "category": { "$ref": "#/definitions/nonEmptyString" },
+              "subcategory": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["attachment", "serial"],
+      "properties": {
+        "attachment": {
+          "type": "object",
+          "required": ["url", "mime_type", "size_in_bytes"],
+          "properties": {
+            "url": { "$ref": "#/definitions/nonEmptyString" },
+            "mime_type": { "$ref": "#/definitions/nonEmptyString" },
+            "size_in_bytes": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "episode": { "$ref": "#/definitions/positiveInteger" },
+        "season": { "$ref": "#/definitions/positiveInteger" },
+        "serial": { "type": "boolean" }
+      },
+      "if": { "properties": { "serial": { "const": true } } },
+      "then": { "required": ["episode"] }
+    }
+  }
+}

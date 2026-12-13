@@ -13,7 +13,8 @@ See the cited [podcast specification support matrix](PODCAST-SPEC.md) for the ex
 ## Installation
 
 This package is ESM-only and requires Node.js `^22.13.0 || >=24`.
-See the [migration guide](MIGRATION.md) when upgrading from the CommonJS and JSON Feed 1.0 release.
+Prefer an active Node.js LTS release for production.
+See the [migration guide](MIGRATION.md#move-from-require-to-import) for CommonJS interop when upgrading.
 
 ```console
 npm install jsonfeed-to-rss
@@ -94,8 +95,10 @@ An object supplied as `itunes` is merged over the feed-level `_itunes` data.
 
 ## Apple Podcasts
 
-Put Apple-specific metadata in `_itunes`.
-Enabling Apple mode validates the show metadata and enclosure fields that Apple requires.
+Use `_itunes` to publish the current `itunes:*` tags for Apple Podcasts, including required show artwork, explicit status, and categories.
+`_podcast` adds optional Podcasting 2.0 tags and does not replace Apple's required metadata.
+Use both extensions when you want both sets of tags in the same RSS feed, or omit both for ordinary non-podcast RSS.
+Enabling Apple mode checks required show metadata and enclosure fields; it does not validate hosted artwork or media files.
 
 ```json
 {
@@ -138,8 +141,8 @@ Enabling Apple mode validates the show metadata and enclosure fields that Apple 
 
 The current profile emits supported `itunes:title`, `itunes:author`, `itunes:type`, `itunes:image`, `itunes:category`, `itunes:explicit`, episode numbering, duration, block, completion, and feed-move metadata when applicable.
 Descriptions are truncated to Apple's 4,000-byte limit without splitting Unicode code points.
-Categories are validated against [Apple's current category list](https://podcasters.apple.com/support/1691-apple-podcasts-categories), and up to two category and subcategory pairs are supported.
-Show artwork must be supplied as `_itunes.image`; the smaller JSON Feed `icon` is not used as an Apple artwork fallback.
+Categories are validated against [Apple's current category list](https://podcasters.apple.com/support/1691-apple-podcasts-categories), and up to two category and subcategory pairs are supported in primary-then-secondary order.
+Supply the [show cover](https://podcasters.apple.com/support/5514-show-cover-template) as `_itunes.image`, not JSON Feed `icon`: a square JPG or PNG from 1400 × 1400 to 3000 × 3000 pixels (largest preferred), without transparency or an alpha channel.
 Every podcast enclosure must include `url`, `mime_type`, and `size_in_bytes`.
 Serial podcasts must give each attached episode a positive `_itunes.episode` number.
 
@@ -149,13 +152,13 @@ See [PODCAST-SPEC.md](PODCAST-SPEC.md) for the full Apple behavior and source UR
 
 ## Podcasting 2.0
 
-Put Podcasting 2.0 data in `_podcast` at channel or item level.
-The namespace is inferred automatically, or it can be enabled explicitly with `podcast: true`.
+Use `_podcast` at channel or item level for open Podcasting 2.0 features such as transcripts, chapters, contributors, and funding.
+This is enabled independently of Apple mode: the namespace is inferred from `_podcast` or can be enabled explicitly with `podcast: true`.
 
 ```json
 {
   "_podcast": {
-    "guid": "917393e3-1b1e-5cef-ace4-edaa54e1f810",
+    "guid": "adffe617-8229-5e06-88ab-4462d83fc403",
     "medium": "podcast",
     "people": [
       {
@@ -197,6 +200,7 @@ The namespace is inferred automatically, or it can be enabled explicitly with `p
 All 31 active namespace tags are supported, including nested alternate-enclosure sources and integrity, value recipients and time splits, remote items, live items, transcripts, chapters, people, chat, social interactions, and modern image metadata.
 The deprecated `podcast:images` tag is intentionally not emitted; use the singular `podcast:image` model through the `images` array.
 JSON Feed authors become `podcast:person` entries when no explicit people array is supplied.
+The example's optional show GUID is derived from `https://example.com/feed-rss.xml`; [preserve an existing GUID or assign one once](PODCAST-SPEC.md#assigning-a-podcast-guid).
 The complete input model and direct source link for every tag are documented in [PODCAST-SPEC.md](PODCAST-SPEC.md).
 
 ## TypeScript and editor types

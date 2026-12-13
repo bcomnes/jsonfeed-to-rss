@@ -121,6 +121,7 @@ test('generateTitle', () => {
   const { content_text: _contentText, ...missingText } = missingSummary
   assert.equal(generateTitle(missingText), 'yo')
 
+  assert.equal(generateTitle({ content_text: 'First sentence. Second sentence.' }), 'First sentence')
   assert.throws(() => generateTitle({}), /can't generate a title/)
 })
 
@@ -148,6 +149,15 @@ test('removes empty nested values without removing meaningful falsy values', () 
       notANumber: Number.NaN
     }
   )
+})
+
+test('prunes arrays and null-prototype objects without changing other object types', () => {
+  const date = new Date(0)
+  const object = Object.assign(Object.create(null), { empty: '', value: false })
+  const input = [null, [undefined], object, date, 0]
+  assert.deepEqual(cleanDeep(input), [{ value: false }, date, 0])
+  assert.equal(input.length, 5)
+  assert.equal(object.empty, '')
 })
 
 test('merges partial iTunes owner options', () => {

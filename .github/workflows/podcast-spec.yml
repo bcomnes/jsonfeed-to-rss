@@ -18,6 +18,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
+      - run: npm install
+      - name: Check Apple Podcasts categories
+        run: node scripts/generate-apple-podcast-categories.js --check
       - name: Check upstream podcast specifications
         env:
           GITHUB_TOKEN: ${{ github.token }}

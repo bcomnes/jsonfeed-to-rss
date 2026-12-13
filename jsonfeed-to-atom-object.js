@@ -3,7 +3,10 @@ import generateTitle from './lib/generate-atom-title.js'
 
 /** @import { Author, Item, JSONFeed } from './lib/json-feed-types.d.ts' */
 
-/** @typedef {JSONFeed & { feed_url: string }} AtomJSONFeed */
+/**
+ * Atom requires the source feed URL for its ID and self link, even though JSON Feed makes it optional.
+ * @typedef {JSONFeed & { feed_url: string }} AtomJSONFeed
+ */
 
 /**
  * @typedef {object} JsonFeedToAtomOptions
@@ -53,24 +56,24 @@ export default function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {})
     const content = typeof item.content_html === 'string'
       ? { '@type': 'html', '#text': item.content_html }
       : typeof item.content_text === 'string' ? { '@type': 'text', '#text': item.content_text } : undefined
-    return {
-      ...(item.language && { '@xml:lang': item.language }),
+    return omitUndefined({
+      '@xml:lang': item.language || undefined,
       id: item.id,
       title: generateTitle(item),
       updated: updated ?? fallbackDate,
-      ...(item.date_published && { published: item.date_published }),
+      published: item.date_published || undefined,
       author: entryAuthors.length ? entryAuthors : authors,
-      ...(content && { content }),
+      content,
       link: getEntryLinks(item),
-      ...(item.summary && { summary: item.summary }),
-      ...(item.tags && { category: item.tags.map(tag => ({ '@term': tag })) })
-    }
+      summary: item.summary || undefined,
+      category: item.tags ? item.tags.map(tag => ({ '@term': tag })) : undefined
+    })
   })
 
   return {
-    feed: {
+    feed: omitUndefined({
       '@xmlns': 'http://www.w3.org/2005/Atom',
-      ...(jf.language && { '@xml:lang': jf.language }),
+      '@xml:lang': jf.language || undefined,
       title,
       id: atomFeedURL,
       updated: mostRecentlyUpdated ?? fallbackDate,
@@ -81,13 +84,31 @@ export default function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {})
         '@version': packageInfo.version,
         '#text': packageInfo.name
       },
-      ...(icon && { icon }),
-      ...(jf.icon && { logo: jf.icon }),
-      ...(firstAuthor && { rights: `© ${now.getFullYear()} ${firstAuthor.name}` }),
-      ...(jf.description && { subtitle: jf.description }),
-      ...(entries?.length && { entry: entries })
-    }
+      icon: icon || undefined,
+      logo: jf.icon || undefined,
+      rights: firstAuthor ? `© ${now.getFullYear()} ${firstAuthor.name}` : undefined,
+      subtitle: jf.description || undefined,
+      entry: entries?.length ? entries : undefined
+    })
   }
+}
+
+/**
+ * @template T
+ * @typedef {{ [K in keyof T as undefined extends T[K] ? never : K]: T[K] } &
+ *   { [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined> }} WithoutUndefined
+ */
+
+/**
+ * Omit unset fields without changing element order or removing empty strings, arrays, or zeroes.
+ * @template {Record<string, unknown>} T
+ * @param {T} object
+ * @returns {WithoutUndefined<T>}
+ */
+function omitUndefined (object) {
+  return /** @type {WithoutUndefined<T>} */ (Object.fromEntries(
+    Object.entries(object).filter(([, value]) => value !== undefined)
+  ))
 }
 
 /** @param {string} url */
@@ -99,7 +120,7 @@ function toXMLURL (url) {
 function getAuthors ({ authors, author }) {
   return (authors ?? (author ? [author] : [])).flatMap(({ name, url }) => {
     const atomName = name || url
-    return atomName ? [{ name: atomName, ...(url && { uri: url }) }] : []
+    return atomName ? [omitUndefined({ name: atomName, uri: url || undefined })] : []
   })
 }
 
@@ -128,12 +149,14 @@ function getEntryLinks (item) {
     links.push({ '@rel': 'related', '@href': item.external_url })
   }
   for (const attachment of item.attachments ?? []) {
-    links.push({
+    /** @type {AtomLink} */
+    const enclosure = {
       '@rel': 'enclosure',
       '@type': attachment.mime_type,
-      '@href': attachment.url,
-      ...(attachment.size_in_bytes != null && { '@length': attachment.size_in_bytes })
-    })
+      '@href': attachment.url
+    }
+    if (attachment.size_in_bytes != null) enclosure['@length'] = attachment.size_in_bytes
+    links.push(enclosure)
   }
   return links
 }

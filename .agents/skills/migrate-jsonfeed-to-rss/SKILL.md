@@ -21,18 +21,22 @@ Do not invent missing podcast artwork, categories, enclosure sizes, ownership ad
 
 ## Update the runtime and imports
 
-Require Node.js `^22.13.0 || >=24` wherever the application declares or tests its production runtime.
-Replace a CommonJS load with an ESM import when the caller is ESM:
+Use Node.js `^22.13.0 || >=24` as the package's compatibility range, not as a recommendation to deploy every included release line.
+Prefer the latest patch of an active LTS line in production.
+Use a static import when the caller is ESM:
 
 ```js
 import jsonfeedToRSS from 'jsonfeed-to-rss'
 ```
 
-Use asynchronous dynamic import when a CommonJS caller must remain CommonJS:
+In CommonJS, use asynchronous `import()` inside an async function when the call site can be asynchronous.
+If an existing CommonJS call site must stay synchronous, supported Node.js versions can load this package's synchronous ESM graph with [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require):
 
 ```js
-const { default: jsonfeedToRSS } = await import('jsonfeed-to-rss')
+const jsonfeedToRSS = require('jsonfeed-to-rss').default
 ```
+
+The package still has no CommonJS build.
 
 Update lower-level imports to include the file extension:
 
@@ -47,22 +51,27 @@ Treat the root entry point, `types.js`, `jsonfeed-to-rss-object.js`, and `jsonfe
 
 - Set every converter input to exactly `https://jsonfeed.org/version/1.1`.
 - Replace feed-level and item-level singular `author` data with `authors` arrays.
-- Keep singular `author` only when the same feed must support older readers.
-- Ensure every converter input has `title`, `feed_url`, and `home_page_url`.
+- The [JSON Feed 1.1 spec](https://www.jsonfeed.org/version/1.1/#deprecations) permits both fields for existing feeds that need legacy reader compatibility; when dual-writing, derive `author` from `authors[0]`.
+- Do not add `author` to new feeds or rely on the converter's compatibility fallback in new builders.
+- Ensure every input has `title` and `feed_url`, plus `home_page_url` for RSS.
 - Preserve or add `language` when the feed should set the RSS channel language.
 - Update builders, fixtures, schemas, and tests instead of changing only examples.
 - Add a rejection test for JSON Feed 1.0 when the application validates converter inputs at its boundary.
 
 ## Migrate Apple Podcasts metadata
 
-Apple mode now validates current required metadata.
+Use `_itunes` for current Apple Podcasts metadata, including required artwork, explicit status, and categories.
+Use `_podcast` for optional open Podcasting 2.0 features such as transcripts and chapters; it does not replace `_itunes` for Apple submission.
+Both extensions can be used in the same RSS feed, and ordinary non-podcast RSS does not need either.
+
 For every Apple feed:
 
 1. Add a non-empty show `description`.
-2. Add `_itunes.image` with qualifying show artwork instead of relying on JSON Feed `icon`.
+2. Set `_itunes.image` to an [Apple-compliant show cover](https://podcasters.apple.com/support/5514-show-cover-template), not JSON Feed `icon`: a square JPG or PNG from 1400 × 1400 to 3000 × 3000 pixels (largest preferred), with no transparency or alpha channel.
+   Optional [episode artwork](https://podcasters.apple.com/support/5516-episode-art-template) follows the same asset rules; check the actual files since the converter does not fetch or inspect them.
 3. Add a boolean `_itunes.explicit`.
-4. Replace obsolete category names with entries from Apple's current category list.
-5. Prefer the two-pair `_itunes.categories` shape.
+4. Compare existing category pairs against [Apple's current list](https://podcasters.apple.com/support/1691-apple-podcasts-categories) and review the [legacy category mapping](../../../MIGRATION.md#apple-podcasts-migration) before proposing a replacement.
+5. Prefer `_itunes.categories` with the primary category first and an optional secondary category second.
 6. Ensure at least one item has an attachment.
 7. Ensure each podcast attachment has `url`, `mime_type`, and `size_in_bytes`.
 8. Make episode and season numbers positive integers.
@@ -112,7 +121,10 @@ Start with small, verifiable features such as a stable channel GUID, medium, peo
 Use the complete support matrix in `PODCAST-SPEC.md` before constructing nested alternate enclosures, values, remote items, live items, chat, social interactions, or image metadata.
 Use the singular active `podcast:image` model through the JSON `images` array.
 Do not add the deprecated `podcast:images` tag.
-Use a UUIDv5 for `_podcast.guid`.
+`_podcast.guid` is optional and identifies the show, not an episode.
+Preserve an existing `podcast:guid`; if the feed has none, check whether Podcast Index already assigned one before generating it.
+If assigning a new GUID, follow the [Podcasting 2.0 recipe](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/guid.md): generate UUIDv5 from the public RSS feed URL without its scheme or trailing slashes, using namespace `ead4c236-bf58-58c6-a2c6-a6b28d128cb6`.
+Store it once and keep it through URL or host changes; do not substitute an application ID or rewrite episode `id` values.
 Keep value recipients, splits, remote items, and live-item fallback links grounded in real application data.
 
 ## Review output-sensitive changes
@@ -133,7 +145,7 @@ Keep value recipients, splits, remote items, and live-item fallback links ground
 3. Test current Apple requirements and every Podcasting 2.0 structure the application uses.
 4. Parse representative output and inspect changed XML semantically.
 5. Run the application's complete test, lint, and typecheck commands.
-6. Test on Node.js 22 when the repository supports a runtime matrix.
+6. Test the application's declared Node.js floor plus the latest active LTS and Current releases when the repository supports a runtime matrix.
 7. Inspect the dependency and lockfile diff for unrelated upgrades.
 8. Confirm deprecated version URLs and unintended singular-author builders are gone.
 9. Confirm historical Apple tags remain only where `legacyITunesTags` is an intentional temporary bridge.

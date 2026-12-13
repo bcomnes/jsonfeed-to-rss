@@ -1,7 +1,8 @@
 # Podcast specification support
 
 `jsonfeed-to-rss` supports Apple Podcasts RSS metadata and all active tags in the Podcasting 2.0 namespace.
-Apple-specific input belongs in `_itunes`, while open Podcasting 2.0 input belongs in `_podcast`.
+Use `_itunes` for Apple's RSS tag profile and `_podcast` for open Podcasting 2.0 features.
+They can coexist in the same feed, and `_podcast` does not satisfy Apple's requirements for `itunes:*` tags.
 
 ## Audited sources
 
@@ -26,10 +27,14 @@ Apple behavior was audited against these current sources:
 
 Podcast mode validates the Apple-required show metadata, at least one attached episode, and complete enclosure attributes.
 `itunes:explicit` uses the current `true` and `false` values.
-Show and episode artwork URLs should point to square PNG or JPEG files between 1400 and 3000 pixels without transparency, with 3000 pixels preferred.
+For RSS, Apple's [Show Cover](https://podcasters.apple.com/support/5514-show-cover-template) and optional [Episode Art](https://podcasters.apple.com/support/5516-episode-art-template) must be square PNG or JPG files between 1400 × 1400 and 3000 × 3000 pixels, with the largest size preferred.
+Export against a solid background, without transparency or an alpha channel.
+Use feed-level `_itunes.image` for the show cover; for episodes, item-level `_itunes.image` overrides JSON Feed `item.image`.
+The converter checks for a show artwork URL but does not fetch artwork or verify the files' dimensions, format, or transparency.
 Descriptions are truncated without splitting a Unicode code point and never exceed Apple's 4000-byte limit.
 Episode and season numbers must be positive integers, and serial shows require an episode number for every attached episode.
-Apple allows two category and subcategory pairs, which are validated against the current category list.
+Apple allows a primary category and an optional secondary category, each with an optional subcategory from the [current category list](https://podcasters.apple.com/support/1691-apple-podcasts-categories).
+List the primary category first in `_itunes.categories`.
 
 The current Apple profile emits these channel tags when applicable:
 
@@ -96,6 +101,21 @@ The deprecated [`podcast:images`](https://github.com/Podcastindex-org/podcast-na
 | `podcast:valueRecipient` | value and value time split | `recipients` | [Value Recipient](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/value-recipient.md) |
 | `podcast:valueTimeSplit` | value | `time_splits` | [Value Time Split](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/value-time-split.md) |
 
+## Assigning a podcast GUID
+
+The optional channel-level `_podcast.guid` sets [`podcast:guid`](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/guid.md), which identifies the show independently of its host or feed URL.
+It is not the RSS item `<guid>`, which comes from the JSON Feed item's `id`.
+
+1. Preserve the GUID already published in the RSS feed; that value is canonical.
+   If none is published, check whether the Podcast Index has already assigned one to the show.
+2. If assigning a new GUID, strip the scheme (such as `https://`) and any trailing slashes from the public **RSS** feed URL, not the JSON source URL.
+   Use the resulting string as the name for UUIDv5 under namespace `ead4c236-bf58-58c6-a2c6-a6b28d128cb6`.
+   For example, `https://example.com/feed-rss.xml` becomes `example.com/feed-rss.xml` and yields `adffe617-8229-5e06-88ab-4462d83fc403`.
+3. Persist the assigned GUID and reuse it if the URL or host changes.
+
+The converter checks the UUIDv5 format, but it does not generate the GUID or verify it against the current feed URL.
+Leave `_podcast.guid` unset if you do not want to publish a show GUID; do not substitute a random UUID, URL, or arbitrary application ID.
+
 ## Type generation
 
 The JSON input adapter schema is [schemas/podcast-extensions.json](schemas/podcast-extensions.json).
@@ -111,6 +131,9 @@ The JSON Schema describes this package's JSON Feed extension API rather than cla
 3. Recheck Apple's RSS requirements, validator guidance, category list, artwork rules, transcript support, and chapter support.
 4. Update the extension schema, serializer, complete fixture, public types, this support matrix, README, and migration guide together.
 5. Run `npm test`, declaration generation, packed-package type checks, minimum-Node tests, and external feed validation.
+
+Run `node scripts/generate-apple-podcast-categories.js --check` to compare the checked-in RSS category names with Apple's current list without changing files.
+If the list changes, run `node scripts/generate-apple-podcast-categories.js --write`, review the generated diff, and update migration guidance for any removed pairs.
 
 The monthly [podcast specification audit workflow](.github/workflows/podcast-spec.yml) compares the upstream namespace branch with the pinned commit and verifies that the primary Apple source URLs remain available.
 Run `npm run check:podcast-spec` to perform the same check locally.

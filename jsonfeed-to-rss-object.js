@@ -1,4 +1,4 @@
-import { createRequire } from 'node:module'
+import packageInfo from './package.json' with { type: 'json' }
 import cleanDeep from './lib/clean-deep.js'
 import {
   buildApplePodcastChannel,
@@ -18,8 +18,6 @@ import {
 /** @import { Item, JSONFeed } from './lib/json-feed-types.d.ts' */
 /** @import { ITunesChannelData, ITunesItemData, PodcastChannelData, PodcastItemData } from './lib/podcast-types.d.ts' */
 
-const loadModule = createRequire(import.meta.url)
-const packageInfo = loadModule('./package.json')
 const JSON_FEED_VERSION = 'https://jsonfeed.org/version/1.1'
 
 /**
@@ -90,14 +88,14 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
     feedURLFn: feedURL => feedURL.replace(/\.json\b/, '-rss.xml'),
     language: jf.language || 'en-us',
     copyright: `© ${now.getFullYear()} ${feedAuthorName || ''}`,
-    managingEditor: null,
-    webMaster: null,
-    idIsPermalink: false,
-    category: null,
+    managingEditor: null, // RSS email address, optionally followed by a name in parentheses.
+    webMaster: null, // Same format as managingEditor.
+    idIsPermalink: false, // Whether item GUIDs are permalinks.
+    category: null, // JSON Feed has no channel-level categories.
     ttl: null,
-    skipHours: null,
-    skipDays: null,
-    itunes: Boolean(jf._itunes),
+    skipHours: null, // RSS hour numbers (0–23).
+    skipDays: null, // RSS day names (e.g. Monday).
+    itunes: Boolean(jf._itunes), // Enable Apple Podcasts tags when metadata is present.
     podcast: Boolean(jf._podcast || jf.items?.some(item => item['_podcast'])),
     legacyITunesTags: false,
     ...options
@@ -108,6 +106,10 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
     jf._itunes = mergeITunesData(jf._itunes, opts.itunes)
   }
 
+  // RSS 2.0.11: https://www.rssboard.org/rss-specification
+  // Interoperability recommendations: https://www.rssboard.org/rss-profile
+  // Original RSS specification: https://cyber.harvard.edu/rss/rss.html
+  // W3C feed validator reference: https://validator.w3.org/feed/docs/rss2.html
   const {
     title,
     version,
@@ -141,10 +143,11 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
     copyright: opts.copyright,
     managingEditor: opts.managingEditor,
     webMaster: opts.webMaster,
-    pubDate: now.toUTCString(),
+    pubDate: now.toUTCString(), // Replaced with the latest publication or modification date below.
     category: getRSSCategories(jf._itunes, opts),
     generator: `${packageInfo.name} ${packageInfo.version} (${packageInfo.homepage})`,
     docs: 'https://www.rssboard.org/rss-specification',
+    // RSS cloud and lastBuildDate are not emitted.
     ttl: opts.ttl,
     image: jf.icon
       ? {
@@ -183,7 +186,9 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
       const rssItem = {
         title,
         link: item.external_url || item.url,
+        // dc:creator supports names without the email required by RSS author.
         'dc:creator': getAuthorName(item) || getAuthorName(jf),
+        // Keep the description plain text and put the original HTML in content:encoded.
         description: item.content_text || (item.content_html ? htmlToPlainText(item.content_html) : null),
         'content:encoded': item.content_html
           ? { '#text': item.content_html }
@@ -197,6 +202,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
       }
 
       if (item.attachments?.length) {
+        // The RSS profile recommends one enclosure per item.
         const attachment = item.attachments[0]
         if (!attachment) return rssItem
 

@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        node: ['lts/*']
+        node: ['22.x', '24.x', 'latest']
 
     steps:
     - uses: actions/checkout@v7
@@ -30,8 +30,36 @@ jobs:
     - run: npm i
     - run: npm test --color=always
 
+  runtime-floor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22.13.0'
+    - run: npm install --omit=dev
+    - name: Smoke-test RSS and Atom on the minimum supported Node.js
+      run: |
+        node --input-type=module - <<'JS'
+        import assert from 'node:assert/strict'
+        import convert from './index.js'
+        const feed = {
+          version: 'https://jsonfeed.org/version/1.1',
+          title: 'Example feed',
+          feed_url: 'https://example.com/feed.json',
+          home_page_url: 'https://example.com/',
+          items: [{ id: 'test', content_html: '<p>Before]]>after</p>' }]
+        }
+        assert.match(convert(feed), /<rss\b/)
+        assert.match(convert(feed, { format: 'atom' }), /<feed\b/)
+        JS
+
   automerge:
-    needs: test
+    needs: [test, runtime-floor]
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/github_actions/actions/') }}
     runs-on: ubuntu-latest
     permissions:

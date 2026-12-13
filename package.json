@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "html-to-text": "^10.0.1",
-    "sentence-splitter": "^5.1.0",
+
     "xmlbuilder2": "^5.1.1"
   },
   "devDependencies": {
@@ -39,19 +39,11 @@
   ],
   "files": [
     "index.js",
-    "index.d.ts",
-    "index.d.ts.map",
-    "jsonfeed-to-atom-object.js",
-    "jsonfeed-to-atom-object.d.ts",
-    "jsonfeed-to-atom-object.d.ts.map",
-    "jsonfeed-to-rss-object.js",
-    "jsonfeed-to-rss-object.d.ts",
-    "jsonfeed-to-rss-object.d.ts.map",
-    "types.d.ts",
-    "types.d.ts.map",
-    "lib/**/*.js",
-    "lib/**/*.d.ts",
-    "lib/**/*.d.ts.map",
+    "index.d.ts*",
+    "jsonfeed-to-*-object.js",
+    "jsonfeed-to-*-object.d.ts*",
+    "types.d.ts*",
+    "lib/",
     "CHANGELOG.md",
     "MIGRATION.md",
     "PODCAST-SPEC.md"

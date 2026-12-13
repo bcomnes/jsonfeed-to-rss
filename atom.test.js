@@ -9,7 +9,7 @@ import packageInfo from './package.json' with { type: 'json' }
 import snapshot from './snapshots/atom-object.json' with { type: 'json' }
 import testFeed from './snapshots/atom-feed.json' with { type: 'json' }
 
-/** @import { Attachment, AtomJSONFeed, Author, Item, JSONFeed, JsonFeedToAtomOptions } from './types.js' */
+/** @import { Attachment, AtomJSONFeed, Author, Item, JsonFeedToAtomOptions } from './types.js' */
 
 /** @type {AtomJSONFeed} */
 const baseFeed = {
@@ -41,6 +41,8 @@ test('generates a plain-text title from the first available field', () => {
   assert.equal(generateTitle({ ...item, title: '' }), 'Summary')
   assert.equal(generateTitle({ ...item, title: '', summary: '' }), 'Text')
   assert.equal(generateTitle({ id, content_html: item.content_html }), 'Fish & chips')
+  assert.equal(generateTitle({ id, content_html: '<hr><p>After the rule</p>' }), '-'.repeat(40))
+  assert.equal(generateTitle({ id, content_text: 'First sentence. Second sentence.' }), 'First sentence. Second sentence.')
   assert.equal(generateTitle({ id, content_text: '🍟'.repeat(101) }), '🍟'.repeat(100) + '…')
   assert.throws(() => generateTitle({ id }), /can't generate a title for entry urn:example:post/)
 })
@@ -118,9 +120,8 @@ test('preserves enclosure sizes, pagination, custom self URL and chronological d
   const newest = '2018-04-07T21:30:00-02:00'
   /** @type {Item} */
   const item = { id, content_text: 'hello', date_published: date, date_modified: newest, attachments: [emptyFile] }
-  /** @type {JSONFeed} */
-  const source = { ...baseFeed, author, next_url: 'https://json.example.com/next.json?x=1&y=2', items: [item, { id: `${id}-2`, content_text: 'later local time', date_published: '2018-04-07T23:00:00Z' }] }
-  const feed = { ...source, feed_url: baseFeed.feed_url }
+  /** @type {AtomJSONFeed} */
+  const feed = { ...baseFeed, author, next_url: 'https://json.example.com/next.json?x=1&y=2', items: [item, { id: `${id}-2`, content_text: 'later local time', date_published: '2018-04-07T23:00:00Z' }] }
   /** @type {JsonFeedToAtomOptions} */
   const options = {
     feedURLFn (url, jsonFeed) {
@@ -138,6 +139,20 @@ test('preserves enclosure sizes, pagination, custom self URL and chronological d
   assert.equal(links.find(link => link.getAttribute('rel') === 'self')?.getAttribute('href'), 'https://example.com/custom.atom')
   assert.equal(links.find(link => link.getAttribute('rel') === 'enclosure')?.getAttribute('length'), '0')
   assert.equal(links.find(link => link.getAttribute('rel') === 'next')?.getAttribute('href'), 'https://json.example.com/next.xml?x=1&y=2')
+})
+
+test('omits unset optional fields from the object but preserves empty content and categories', () => {
+  const { feed } = jsonfeedToAtomObject({
+    ...baseFeed,
+    language: '',
+    items: [{ id, title: 'Empty content', content_text: '', tags: [] }]
+  })
+  const entry = feed.entry?.[0]
+  assert.ok(entry)
+  assert.deepEqual(Object.keys(feed), ['@xmlns', 'title', 'id', 'updated', 'link', 'author', 'generator', 'entry'])
+  assert.deepEqual(Object.keys(entry), ['id', 'title', 'updated', 'author', 'content', 'link', 'category'])
+  assert.deepEqual(entry.content, { '@type': 'text', '#text': '' })
+  assert.deepEqual(entry.category, [])
 })
 
 test('uses the current timestamp for undated entries and feeds with no dates', t => {
