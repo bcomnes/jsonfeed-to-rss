@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import test from 'node:test'
-import jsonfeedToRSS from './index.js'
-import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
+import { jsonfeedToRSS } from './index.js'
+import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 
 function makeFeed () {
   return {

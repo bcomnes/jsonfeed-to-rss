@@ -43,7 +43,7 @@ jobs:
     - name: Use Node.js
       uses: actions/setup-node@v7
       with:
-        node-version-file: package.json # requires engines.node in package.json
+        node-version: '26.x'
     - run: npm i
     - run: npm test
     - name: Version and publish to npm

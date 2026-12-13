@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { DOMParser } from '@xmldom/xmldom'
-import jsonfeedToRSS, { jsonfeedToAtom } from './index.js'
-import jsonfeedToAtomObject from './jsonfeed-to-atom-object.js'
-import generateTitle from './lib/generate-atom-title.js'
+import { jsonfeedToRSS, jsonfeedToAtom } from './index.js'
+import { jsonfeedToAtomObject } from './jsonfeed-to-atom-object.js'
+import { generateTitle } from './lib/generate-atom-title.js'
 import packageInfo from './package.json' with { type: 'json' }
 import snapshot from './snapshots/atom-object.json' with { type: 'json' }
 import testFeed from './snapshots/atom-feed.json' with { type: 'json' }

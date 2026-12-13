@@ -21,19 +21,19 @@ Do not invent missing podcast artwork, categories, enclosure sizes, ownership ad
 
 ## Update the runtime and imports
 
-Use Node.js `^22.13.0 || >=24` as the package's compatibility range, not as a recommendation to deploy every included release line.
-Prefer the latest patch of an active LTS line in production.
+Use the latest patch of a supported Node.js LTS line in production.
+This release supports Node.js `^22.22.2 || ^24.15.0 || ^26.0.0`.
 Use a static import when the caller is ESM:
 
 ```js
-import jsonfeedToRSS from 'jsonfeed-to-rss'
+import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 ```
 
 In CommonJS, use asynchronous `import()` inside an async function when the call site can be asynchronous.
 If an existing CommonJS call site must stay synchronous, supported Node.js versions can load this package's synchronous ESM graph with [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require):
 
 ```js
-const jsonfeedToRSS = require('jsonfeed-to-rss').default
+const { jsonfeedToRSS } = require('jsonfeed-to-rss')
 ```
 
 The package still has no CommonJS build.
@@ -41,7 +41,7 @@ The package still has no CommonJS build.
 Update lower-level imports to include the file extension:
 
 ```js
-import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
+import { jsonfeedToRSSObject } from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
 The package intentionally omits an export map.

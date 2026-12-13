@@ -1,5 +1,5 @@
 import packageInfo from './package.json' with { type: 'json' }
-import generateTitle from './lib/generate-atom-title.js'
+import { generateTitle } from './lib/generate-atom-title.js'
 
 /** @import { Author, Item, JSONFeed } from './lib/json-feed-types.d.ts' */
 
@@ -25,7 +25,7 @@ const JSON_FEED_VERSION = 'https://jsonfeed.org/version/1.1'
  * @param {AtomJSONFeed} jf
  * @param {JsonFeedToAtomOptions} [opts]
  */
-export default function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {}) {
+export function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {}) {
   const { title, version, feed_url: feedURL } = jf
   if (!title) throw new Error('jsonfeed-to-atom: missing title')
   if (version !== JSON_FEED_VERSION) throw new Error('jsonfeed-to-atom: JSON Feed version 1.1 required')
@@ -106,9 +106,10 @@ export default function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {})
  * @returns {WithoutUndefined<T>}
  */
 function omitUndefined (object) {
-  return /** @type {WithoutUndefined<T>} */ (Object.fromEntries(
-    Object.entries(object).filter(([, value]) => value !== undefined)
-  ))
+  for (const key in object) {
+    if (Object.hasOwn(object, key) && object[key] === undefined) delete object[key]
+  }
+  return /** @type {WithoutUndefined<T>} */ (object)
 }
 
 /** @param {string} url */

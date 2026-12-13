@@ -8,7 +8,7 @@ Most applications need to update their import syntax, feed version, and author f
 | Before | After | Migration action |
 | --- | --- | --- |
 | CommonJS package | ESM-only package | Prefer `import`, or use the CommonJS interop options below. |
-| Older Node.js releases | Node.js `^22.13.0 || >=24` | Upgrade the application runtime before updating the package. |
+| Older Node.js releases | Node.js `^22.22.2 || ^24.15.0 || ^26.0.0` | Upgrade the application runtime before updating the package. |
 | JSON Feed 1.0 | JSON Feed 1.1 only | Set the exact 1.1 version URL and update deprecated fields. |
 | `author` as the primary author field | `authors[0]` takes precedence | Publish an `authors` array at feed and item level. |
 | Inferred converter types only | Public schema and converter types | Import types from `jsonfeed-to-rss/types.js`. |
@@ -20,7 +20,7 @@ Most applications need to update their import syntax, feed version, and author f
 
 ## Requirements
 
-- Node.js `^22.13.0 || >=24`
+- Node.js `^22.22.2 || ^24.15.0 || ^26.0.0`
 - npm 10 or newer when installing or publishing the package
 - An ESM application, or a CommonJS application using one of the interop options below
 
@@ -40,20 +40,16 @@ const jsonfeedToRSS = require('jsonfeed-to-rss')
 After:
 
 ```js
-import jsonfeedToRSS from 'jsonfeed-to-rss'
-```
-
-The named export is also available:
-
-```js
 import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 ```
+
+There is no default export.
 
 If the caller must stay CommonJS, prefer asynchronous `import()` when the call site permits it:
 
 ```js
 async function convertFeed (feed, options) {
-  const { default: jsonfeedToRSS } = await import('jsonfeed-to-rss')
+  const { jsonfeedToRSS } = await import('jsonfeed-to-rss')
   return jsonfeedToRSS(feed, options)
 }
 ```
@@ -61,7 +57,7 @@ async function convertFeed (feed, options) {
 If the CommonJS call must stay synchronous, [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require) on supported Node.js versions returns this package's module namespace:
 
 ```js
-const jsonfeedToRSS = require('jsonfeed-to-rss').default
+const { jsonfeedToRSS } = require('jsonfeed-to-rss')
 ```
 
 This works because the package's ESM dependency graph is synchronous; it is not a separate CommonJS build.
@@ -243,7 +239,7 @@ The complete property mapping and a direct specification URL for each of the 31 
 Code that imports the lower-level object converter must include the file extension:
 
 ```js
-import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
+import { jsonfeedToRSSObject } from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
 The package intentionally does not define an export map, so files included in the published package remain available to deep imports.
@@ -280,8 +276,8 @@ The repository now uses `node:test`, Neostandard, Node's built-in coverage, JSDo
 
 ## Upgrade checklist
 
-1. Upgrade production to Node.js `^22.13.0 || >=24`.
-2. Use ESM imports or asynchronous dynamic imports; use `require('jsonfeed-to-rss').default` only where CommonJS must stay synchronous.
+1. Upgrade production to Node.js `^22.22.2 || ^24.15.0 || ^26.0.0`.
+2. Use ESM imports or asynchronous dynamic imports; use `require('jsonfeed-to-rss').jsonfeedToRSS` only where CommonJS must stay synchronous.
 3. Change the feed version to `https://jsonfeed.org/version/1.1`.
 4. Add `authors` arrays and dual-write `author` only for known legacy readers.
 5. Confirm every feed has `title` and `feed_url`, plus `home_page_url` for RSS.

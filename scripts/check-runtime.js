@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import convert from '../index.js'
+import { jsonfeedToRSS as convert } from '../index.js'
 
 const feed = {
   version: /** @type {const} */ ('https://jsonfeed.org/version/1.1'),

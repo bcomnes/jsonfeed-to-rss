@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import test from 'node:test'
-import jsonfeedToRSS from './index.js'
-import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
+import { jsonfeedToRSS } from './index.js'
+import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 
 const loadModule = createRequire(import.meta.url)
 const Ajv = loadModule('ajv')
@@ -73,6 +73,37 @@ test('supports all active Podcasting 2.0 tags', () => {
   for (const tag of activeTags) assert.ok(keys.has(tag), `missing ${tag}`)
   assert.equal(keys.has('podcast:images'), false)
   assert.equal(rss['rss']['@xmlns:podcast'], 'https://podcastindex.org/namespace/1.0')
+})
+
+test('detects item-only podcast metadata even when it occurs after an enclosure', () => {
+  const feed = {
+    version: /** @type {const} */ ('https://jsonfeed.org/version/1.1'),
+    title: 'Podcast',
+    home_page_url: 'https://example.com',
+    feed_url: 'https://example.com/feed.json',
+    description: 'About the show',
+    _itunes: { image: 'https://example.com/art.jpg', explicit: false, category: 'Technology' },
+    items: [{
+      id: 'first',
+      title: 'First',
+      _itunes: { episode: 1 },
+      attachments: [{ url: 'https://example.com/first.mp3', mime_type: 'audio/mpeg', size_in_bytes: 0 }]
+    }, {
+      id: 'second',
+      title: 'Second',
+      _podcast: { episode: { number: 2 } }
+    }]
+  }
+  const { rss } = jsonfeedToRSSObject(feed)
+  assert.equal(rss['@xmlns:podcast'], 'https://podcastindex.org/namespace/1.0')
+  assert.deepEqual(rss.channel.item.map(/** @param {Record<string, any>} item */ item => item['podcast:episode']['#text']), [1, 2])
+
+  const disabled = jsonfeedToRSSObject(feed, { podcast: false })
+  assert.equal(disabled['rss']['@xmlns:podcast'], undefined)
+  assert.equal(disabled['rss'].channel.item[0]['podcast:episode'], undefined)
+
+  const items = [...feed.items].reverse()
+  assert.doesNotThrow(() => jsonfeedToRSSObject({ ...feed, items }))
 })
 
 test('serializes nested Podcasting 2.0 structures', () => {

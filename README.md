@@ -12,7 +12,7 @@ See the cited [podcast specification support matrix](PODCAST-SPEC.md) for the ex
 
 ## Installation
 
-This package is ESM-only and requires Node.js `^22.13.0 || >=24`.
+This package is ESM-only and requires Node.js `^22.22.2 || ^24.15.0 || ^26.0.0`.
 Prefer an active Node.js LTS release for production.
 See the [migration guide](MIGRATION.md#move-from-require-to-import) for CommonJS interop when upgrading.
 
@@ -23,7 +23,7 @@ npm install jsonfeed-to-rss
 ## Usage
 
 ```js
-import jsonfeedToRSS from 'jsonfeed-to-rss'
+import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 import feed from './feed.json' with { type: 'json' }
 
 const rss = jsonfeedToRSS(feed)
@@ -42,11 +42,11 @@ The input must include the exact JSON Feed 1.1 version URL plus `title`, `home_p
 }
 ```
 
-The default export returns an RSS XML string.
+The named `jsonfeedToRSS` export returns an RSS XML string by default.
 The lower-level object representation is also available as an open deep import.
 
 ```js
-import jsonfeedToRSSObject from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
+import { jsonfeedToRSSObject } from 'jsonfeed-to-rss/jsonfeed-to-rss-object.js'
 ```
 
 ## Atom output
@@ -55,7 +55,7 @@ RSS is the default.
 Pass `{ format: 'atom' }` to generate Atom XML instead, or import the named `jsonfeedToAtom` function.
 
 ```js
-import jsonfeedToRSS, { jsonfeedToAtom } from 'jsonfeed-to-rss'
+import { jsonfeedToRSS, jsonfeedToAtom } from 'jsonfeed-to-rss'
 
 const atom = jsonfeedToRSS(feed, { format: 'atom' })
 // Equivalent: jsonfeedToAtom(feed)
@@ -65,7 +65,7 @@ Atom requires `title` and `feed_url` but not `home_page_url`.
 Its `feedURLFn(url, feed)` option controls the feed ID and self URL and defaults to replacing `.json` with `.xml`.
 Atom retains all attachments as enclosure links and does not emit the RSS podcast extensions.
 The standalone `jsonfeed-to-atom` package is a compatibility wrapper; new callers should use this package directly.
-To access the Atom object representation, import `jsonfeed-to-rss/jsonfeed-to-atom-object.js`.
+To access the Atom object representation, import `jsonfeedToAtomObject` from `jsonfeed-to-rss/jsonfeed-to-atom-object.js`.
 
 ## RSS options
 

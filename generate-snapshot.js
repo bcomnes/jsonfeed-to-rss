@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import jsonfeedToRSS, { jsonfeedToAtom } from './index.js'
-import jsonfeedToAtomObject from './jsonfeed-to-atom-object.js'
-import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
+import { jsonfeedToRSS, jsonfeedToAtom } from './index.js'
+import { jsonfeedToAtomObject } from './jsonfeed-to-atom-object.js'
+import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 
 const atomFeed = await readJSON('./snapshots/atom-feed.json')
 const extendedFeed = await readJSON('./snapshots/extended-feed.json')

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { DOMParser } from '@xmldom/xmldom'
-import jsonfeedToRSS from './index.js'
-import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
-import cleanDeep from './lib/clean-deep.js'
-import generateTitle from './lib/generate-title.js'
-import htmlToPlainText from './lib/html-to-plain-text.js'
+import { jsonfeedToRSS } from './index.js'
+import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
+import { cleanDeep } from './lib/clean-deep.js'
+import { generateTitle } from './lib/generate-title.js'
+import { htmlToPlainText } from './lib/html-to-plain-text.js'
 
 const extendedFeed = readJSON('./snapshots/extended-feed.json')
 const readmeFeed = readJSON('./snapshots/readme-feed.json')
@@ -14,6 +14,17 @@ const podcastFeed = readJSON('./snapshots/podcast-feed.json')
 const podcastOptions = readJSON('./snapshots/podcast-opts.json')
 const datedOptions = { copyright: '© 2018 Bret Comnes' }
 const undatedAuthorOptions = { copyright: '© 2018 ' }
+
+test('exposes only named converter exports', async () => {
+  const [root, rss, atom] = await Promise.all([
+    import('./index.js'),
+    import('./jsonfeed-to-rss-object.js'),
+    import('./jsonfeed-to-atom-object.js')
+  ])
+  assert.deepEqual(Object.keys(root), ['jsonfeedToAtom', 'jsonfeedToRSS'])
+  assert.deepEqual(Object.keys(rss), ['jsonfeedToRSSObject'])
+  assert.deepEqual(Object.keys(atom), ['jsonfeedToAtomObject'])
+})
 
 test('requires exactly JSON Feed version 1.1', () => {
   /** @type {any} */
@@ -46,7 +57,7 @@ test('RSS is the default format and preserves literal HTML as XML text', () => {
     title: 'Example',
     feed_url: 'https://example.com/feed.json',
     home_page_url: 'https://example.com',
-    items: [{ id: 'item-1', content_html: html }]
+    items: [{ id: 'item-1', content_html: html, date_published: '2026-01-01T00:00:00Z' }]
   }
   const xml = jsonfeedToRSS(feed, { format: 'rss' })
   assert.equal(xml, jsonfeedToRSS(feed))

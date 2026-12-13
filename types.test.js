@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import jsonfeedToRSS from './index.js'
+import { jsonfeedToRSS } from './index.js'
 
 test('exports schema and converter input types', () => {
   /** @type {JSONFeed} */

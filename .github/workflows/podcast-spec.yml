@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 'lts/*'
+          node-version: '26.x'
       - run: npm install
       - name: Check Apple Podcasts categories
         run: node scripts/generate-apple-podcast-categories.js --check

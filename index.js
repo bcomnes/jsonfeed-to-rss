@@ -1,6 +1,6 @@
 import { create } from 'xmlbuilder2'
-import jsonfeedToAtomObject from './jsonfeed-to-atom-object.js'
-import jsonfeedToRSSObject from './jsonfeed-to-rss-object.js'
+import { jsonfeedToAtomObject } from './jsonfeed-to-atom-object.js'
+import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 
 /** @import { AtomJSONFeed, JsonFeedToAtomOptions } from './jsonfeed-to-atom-object.js' */
 /** @import { JSONFeedWithExtensions, JsonFeedToRSSOptions } from './jsonfeed-to-rss-object.js' */
@@ -56,5 +56,3 @@ function serialize (feed) {
     convert: { text: '#text' }
   }, source).end({ prettyPrint: true })
 }
-
-export default jsonfeedToRSS

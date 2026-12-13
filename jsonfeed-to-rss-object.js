@@ -1,12 +1,12 @@
 import packageInfo from './package.json' with { type: 'json' }
-import cleanDeep from './lib/clean-deep.js'
+import { cleanDeep } from './lib/clean-deep.js'
 import {
   buildApplePodcastChannel,
   buildApplePodcastItem,
   truncateApplePodcastDescription
 } from './lib/apple-podcast.js'
-import generateTitle from './lib/generate-title.js'
-import htmlToPlainText from './lib/html-to-plain-text.js'
+import { generateTitle } from './lib/generate-title.js'
+import { htmlToPlainText } from './lib/html-to-plain-text.js'
 import { getAuthorName } from './lib/json-feed-author.js'
 import { truncate250 } from './lib/itunes-fields.js'
 import {
@@ -96,7 +96,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
     skipHours: null, // RSS hour numbers (0–23).
     skipDays: null, // RSS day names (e.g. Monday).
     itunes: Boolean(jf._itunes), // Enable Apple Podcasts tags when metadata is present.
-    podcast: Boolean(jf._podcast || jf.items?.some(item => item['_podcast'])),
+    podcast: Boolean(jf._podcast),
     legacyITunesTags: false,
     ...options
   }
@@ -128,6 +128,19 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
   }
 
   const rssFeedURL = opts.feedURLFn(feedURL, jf)
+
+  // Channel metadata must be validated before converting items, and item-only
+  // podcast metadata enables namespace output even for earlier items.
+  const detectPodcast = !opts.podcast && !Object.prototype.propertyIsEnumerable.call(options ?? {}, 'podcast')
+  let hasAttachment = false
+  if (detectPodcast || opts.itunes) {
+    jf.items?.some(item => {
+      if (detectPodcast && item['_podcast']) opts.podcast = true
+      if (opts.itunes && item.attachments?.length) hasAttachment = true
+      return (!detectPodcast || opts.podcast) && (!opts.itunes || hasAttachment)
+    })
+  }
+
   const rssTitle = `${title}`
   /** @type {Record<string, any>} */
   const rss = {
@@ -162,7 +175,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
 
   if (opts.itunes) {
     Object.assign(rss, {
-      ...buildApplePodcastChannel(jf, opts),
+      ...buildApplePodcastChannel(jf, opts, hasAttachment),
       description: truncateApplePodcastDescription(rss['description']),
       title: truncate250(rss['title'])
     })
@@ -187,7 +200,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
         title,
         link: item.external_url || item.url,
         // dc:creator supports names without the email required by RSS author.
-        'dc:creator': getAuthorName(item) || getAuthorName(jf),
+        'dc:creator': getAuthorName(item) || feedAuthorName,
         // Keep the description plain text and put the original HTML in content:encoded.
         description: item.content_text || (item.content_html ? htmlToPlainText(item.content_html) : null),
         'content:encoded': item.content_html
@@ -214,7 +227,7 @@ export function jsonfeedToRSSObject (jsonFeed, options) {
 
         if (opts.itunes) {
           Object.assign(rssItem, {
-            ...buildApplePodcastItem(item, jf, attachment, opts),
+            ...buildApplePodcastItem(item, jf, attachment, opts, title),
             description: truncateApplePodcastDescription(rssItem['description'])
           })
         }
@@ -278,5 +291,3 @@ function getRSSCategories (data, options) {
     ? data.subcategory ? [data.category, data.subcategory] : [data.category]
     : []
 }
-
-export default jsonfeedToRSSObject
