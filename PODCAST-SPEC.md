@@ -114,7 +114,9 @@ It is not the RSS item `<guid>`, which comes from the JSON Feed item's `id`.
 3. Persist the assigned GUID and reuse it if the URL or host changes.
 
 The converter checks the UUIDv5 format, but it does not generate the GUID or verify it against the current feed URL.
-Leave `_podcast.guid` unset if you do not want to publish a show GUID; do not substitute a random UUID, URL, or arbitrary application ID.
+Leave `_podcast.guid` unset if you do not want to publish a show GUID.
+UUIDv7 is not a substitute for the required UUIDv5: the specification uses a deterministic name-based identifier, not a time-ordered identifier.
+This UUID version requirement does not apply to RSS item GUIDs.
 
 ## Type generation
 

@@ -3,7 +3,6 @@
 [![npm version][npm-badge]][npm] [![build status][ci-badge]][ci] [![downloads][downloads-badge]][downloads] [![neostandard JavaScript style][style-badge]][style]
 
 Convert a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) document to RSS 2.0 or Atom 1.0.
-JSON Feed 1.0 and non-standard version URLs are rejected.
 
 The converter supports current Apple Podcasts RSS metadata, all 31 active [Podcasting 2.0 namespace](https://podcastindex.org/namespace/1.0) tags, Dublin Core author names, and `content:encoded` HTML.
 See the cited [podcast specification support matrix](PODCAST-SPEC.md) for the exact upstream revision, tag coverage, and Apple sources.
@@ -67,7 +66,13 @@ const atom = jsonfeedToRSS(feed, { format: 'atom' })
 
 Atom requires `title` and `feed_url` but not `home_page_url`.
 Its `feedURLFn(url, feed)` option controls the feed ID and self URL and defaults to replacing `.json` with `.xml`.
-Atom retains all attachments as enclosure links and does not emit the RSS podcast extensions.
+Atom retains all attachments as enclosure links.
+
+**Use RSS for Apple Podcasts or Podcasting 2.0 metadata.**
+This converter emits `itunes:*` and `podcast:*` tags only in RSS output.
+Apple requires RSS 2.0 for [catalog submission](https://podcasters.apple.com/support/823-podcast-requirements) and documents RSS for [following shows by URL](https://podcasters.apple.com/support/5108-how-apple-podcasts-distributes-your-shows-to-listeners), including private feeds.
+Apple does not document support for these tags in Atom feeds, and the [Podcasting 2.0 specification](https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md) defines its tags for RSS.
+
 The standalone `jsonfeed-to-atom` package is a compatibility wrapper; new callers should use this package directly.
 To access the Atom object representation, import `jsonfeedToAtomObject` from `jsonfeed-to-rss/jsonfeed-to-atom-object.js`.
 
