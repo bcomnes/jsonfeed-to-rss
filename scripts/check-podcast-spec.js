@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 
-const expectedCommit = 'c0ff5caa3729610362ee93f8034454fa41f3c493'
+const expectedCommit = 'd4036dcb1047ad654682e1142734e3acf2c13f37'
 const repository = 'Podcastindex-org/podcast-namespace'
 const appleSources = [
   'https://podcasters.apple.com/support/823-podcast-requirements',
@@ -36,7 +36,7 @@ if (commit.sha !== expectedCommit) {
     'The Podcasting 2.0 namespace changed.',
     `Expected ${expectedCommit} but main is ${commit.sha}.`,
     `Review https://github.com/${repository}/compare/${expectedCommit}...${commit.sha}`,
-    'Update the schema, serializer, complete fixture, types, support matrix, and migration skill together.'
+    'If the specification changed, update affected schemas, serializers, fixtures, and types. Refresh the pinned references after review.'
   ].join('\n'))
 }
 

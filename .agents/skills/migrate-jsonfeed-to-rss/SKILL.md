@@ -123,7 +123,7 @@ Use the singular active `podcast:image` model through the JSON `images` array.
 Do not add the deprecated `podcast:images` tag.
 `_podcast.guid` is optional and identifies the show, not an episode.
 Preserve an existing `podcast:guid`; if the feed has none, check whether Podcast Index already assigned one before generating it.
-If assigning a new GUID, follow the [Podcasting 2.0 recipe](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/guid.md): generate UUIDv5 from the public RSS feed URL without its scheme or trailing slashes, using namespace `ead4c236-bf58-58c6-a2c6-a6b28d128cb6`.
+If assigning a new GUID, follow the [Podcasting 2.0 recipe](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/guid.md): generate UUIDv5 from the public RSS feed URL without its scheme or trailing slashes, using namespace `ead4c236-bf58-58c6-a2c6-a6b28d128cb6`.
 Store it once and keep it through URL or host changes; do not substitute an application ID or rewrite episode `id` values.
 Keep value recipients, splits, remote items, and live-item fallback links grounded in real application data.
 
