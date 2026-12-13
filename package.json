@@ -1,7 +1,7 @@
 {
   "name": "jsonfeed-to-rss",
   "description": "Convert a JSON Feed 1.1 document to RSS 2.0 or Atom 1.0",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "author": "Bret Comnes <bcomnes@gmail.com> (https://bret.io)",
   "bugs": {
     "url": "https://github.com/bcomnes/jsonfeed-to-rss/issues"
