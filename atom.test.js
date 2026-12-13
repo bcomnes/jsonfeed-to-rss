@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { DOMParser } from '@xmldom/xmldom'
+import { create } from 'xmlbuilder2'
 import { jsonfeedToRSS, jsonfeedToAtom } from './index.js'
 import { jsonfeedToAtomObject } from './jsonfeed-to-atom-object.js'
 import { generateTitle } from './lib/generate-atom-title.js'
@@ -23,9 +23,9 @@ const date = '2018-04-07T22:06:43.000Z'
 
 /** @param {string} xml */
 function parseFeed (xml) {
-  const { documentElement } = new DOMParser().parseFromString(xml, 'application/xml')
-  assert.ok(documentElement)
-  return documentElement
+  const root = create(xml).root().node.ownerDocument?.documentElement
+  assert.ok(root)
+  return root
 }
 
 test('validates required input and requires JSON Feed 1.1', () => {

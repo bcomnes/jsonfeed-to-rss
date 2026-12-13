@@ -8,14 +8,12 @@
   },
   "dependencies": {
     "html-to-text": "^10.0.1",
-
     "xmlbuilder2": "^5.1.1"
   },
   "devDependencies": {
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^26.6.12",
     "@voxpelli/tsconfig": "^17.0.0",
-    "@xmldom/xmldom": "^0.9.12",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "eslint": "^10.17.0",

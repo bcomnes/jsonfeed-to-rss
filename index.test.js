@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { DOMParser } from '@xmldom/xmldom'
+import { create } from 'xmlbuilder2'
 import { jsonfeedToRSS } from './index.js'
 import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 import { cleanDeep } from './lib/clean-deep.js'
@@ -62,7 +62,8 @@ test('RSS is the default format and preserves literal HTML as XML text', () => {
   const xml = jsonfeedToRSS(feed, { format: 'rss' })
   assert.equal(xml, jsonfeedToRSS(feed))
   assert.doesNotMatch(xml, /<!\[CDATA\[/)
-  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  const doc = create(xml).root().node.ownerDocument
+  assert.ok(doc)
   assert.equal(doc.getElementsByTagName('content:encoded')[0]?.textContent, html)
   // @ts-expect-error Unknown formats are rejected at the runtime boundary, too.
   assert.throws(() => jsonfeedToRSS(feed, { format: 'json' }), /format must be rss or atom/)
