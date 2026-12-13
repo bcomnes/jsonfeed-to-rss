@@ -43,20 +43,7 @@ jobs:
         node-version: '22.13.0'
     - run: npm install --omit=dev
     - name: Smoke-test RSS and Atom on the minimum supported Node.js
-      run: |
-        node --input-type=module - <<'JS'
-        import assert from 'node:assert/strict'
-        import convert from './index.js'
-        const feed = {
-          version: 'https://jsonfeed.org/version/1.1',
-          title: 'Example feed',
-          feed_url: 'https://example.com/feed.json',
-          home_page_url: 'https://example.com/',
-          items: [{ id: 'test', content_html: '<p>Before]]>after</p>' }]
-        }
-        assert.match(convert(feed), /<rss\b/)
-        assert.match(convert(feed, { format: 'atom' }), /<feed\b/)
-        JS
+      run: node scripts/check-runtime.js
 
   automerge:
     needs: [test, runtime-floor]
