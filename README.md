@@ -22,6 +22,10 @@ npm install jsonfeed-to-rss
 
 ## Usage
 
+Pass a parsed JSON Feed object, not a JSON string.
+A JSON module import already gives you an object.
+If you have raw JSON text, call `JSON.parse(text)` before passing it to the converter.
+
 ```js
 import { jsonfeedToRSS } from 'jsonfeed-to-rss'
 import feed from './feed.json' with { type: 'json' }

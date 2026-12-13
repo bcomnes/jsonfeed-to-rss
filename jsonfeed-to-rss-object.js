@@ -79,6 +79,9 @@ const JSON_FEED_VERSION = 'https://jsonfeed.org/version/1.1'
  * @returns {Record<string, any>}
  */
 export function jsonfeedToRSSObject (jsonFeed, options) {
+  if (typeof jsonFeed === 'string') {
+    throw new TypeError('jsonfeed-to-rss: expected a parsed JSON Feed object; use JSON.parse() on raw JSON text')
+  }
   const now = new Date()
   let jf = jsonFeed
   const feedAuthorName = getAuthorName(jf)

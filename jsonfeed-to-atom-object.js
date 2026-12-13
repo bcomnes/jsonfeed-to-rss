@@ -26,6 +26,9 @@ const JSON_FEED_VERSION = 'https://jsonfeed.org/version/1.1'
  * @param {JsonFeedToAtomOptions} [opts]
  */
 export function jsonfeedToAtomObject (jf, { feedURLFn = toXMLURL } = {}) {
+  if (typeof jf === 'string') {
+    throw new TypeError('jsonfeed-to-atom: expected a parsed JSON Feed object; use JSON.parse() on raw JSON text')
+  }
   const { title, version, feed_url: feedURL } = jf
   if (!title) throw new Error('jsonfeed-to-atom: missing title')
   if (version !== JSON_FEED_VERSION) throw new Error('jsonfeed-to-atom: JSON Feed version 1.1 required')
