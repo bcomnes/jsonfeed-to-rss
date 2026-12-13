@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { create } from 'xmlbuilder2'
-import { jsonfeedToRSS } from './index.js'
+import { jsonfeedToAtom, jsonfeedToRSS } from './index.js'
+import { jsonfeedToAtomObject } from './jsonfeed-to-atom-object.js'
 import { jsonfeedToRSSObject } from './jsonfeed-to-rss-object.js'
 import { cleanDeep } from './lib/clean-deep.js'
 import { generateTitle } from './lib/generate-title.js'
 import { htmlToPlainText } from './lib/html-to-plain-text.js'
+import packageInfo from './package.json' with { type: 'json' }
 
 const extendedFeed = readJSON('./snapshots/extended-feed.json')
 const readmeFeed = readJSON('./snapshots/readme-feed.json')
@@ -24,6 +26,23 @@ test('exposes only named converter exports', async () => {
   assert.deepEqual(Object.keys(root), ['jsonfeedToAtom', 'jsonfeedToRSS'])
   assert.deepEqual(Object.keys(rss), ['jsonfeedToRSSObject'])
   assert.deepEqual(Object.keys(atom), ['jsonfeedToAtomObject'])
+})
+
+test('explains how to pass raw JSON text to either converter', () => {
+  const text = JSON.stringify(readmeFeed)
+  const expected = { name: 'TypeError', message: /expected a parsed JSON Feed object; use JSON\.parse\(\)/ }
+
+  // @ts-expect-error Exercise the runtime error for a string input.
+  assert.throws(() => jsonfeedToRSS(text), expected)
+  // @ts-expect-error Exercise the Atom format selected through the RSS entry point.
+  assert.throws(() => jsonfeedToRSS(text, { format: 'atom' }), expected)
+  // @ts-expect-error The named Atom converter also requires a parsed object.
+  assert.throws(() => jsonfeedToAtom(text), expected)
+  // @ts-expect-error The RSS object builder is a public entry point too.
+  assert.throws(() => jsonfeedToRSSObject(text), expected)
+  // @ts-expect-error The Atom object builder is a public entry point too.
+  assert.throws(() => jsonfeedToAtomObject(text), expected)
+  assert.doesNotThrow(() => jsonfeedToRSS(JSON.parse(text)))
 })
 
 test('requires exactly JSON Feed version 1.1', () => {
@@ -329,6 +348,7 @@ test('preserves Apple feed moves and truncates descriptions by UTF-8 bytes', () 
 test('object snapshot', () => {
   const rssObject = jsonfeedToRSSObject(extendedFeed, datedOptions)
   const expected = readJSON('./snapshots/extended-feed-rss.json')
+  expected.rss.channel.generator = expected.rss.channel.generator.replace(/^jsonfeed-to-rss \S+ /, `jsonfeed-to-rss ${packageInfo.version} `)
   assert.deepEqual(rssObject, expected)
 })
 
@@ -343,6 +363,7 @@ test('XML snapshots', async t => {
   for (const [feed, options, snapshot] of fixtures) {
     await t.test(snapshot, () => {
       const expected = readFileSync(new URL(snapshot, import.meta.url), 'utf8')
+        .replace(/<generator>jsonfeed-to-rss \S+ /, `<generator>jsonfeed-to-rss ${packageInfo.version} `)
       assert.equal(jsonfeedToRSS(feed, options), expected)
     })
   }
