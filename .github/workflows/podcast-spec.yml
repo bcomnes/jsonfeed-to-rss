@@ -7,9 +7,15 @@ on:
 
 permissions:
   contents: read
+  issues: write
+
+concurrency:
+  group: podcast-spec-audit
+  cancel-in-progress: false
 
 jobs:
   audit:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,9 +25,8 @@ jobs:
         with:
           node-version: '26.x'
       - run: npm install
-      - name: Check Apple Podcasts categories
-        run: node scripts/generate-apple-podcast-categories.js --check
-      - name: Check upstream podcast specifications
+      - name: Check podcast specifications and report findings
         env:
+          GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/check-podcast-spec.js
+        run: node scripts/report-podcast-audit.js

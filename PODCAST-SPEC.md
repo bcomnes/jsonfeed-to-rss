@@ -6,9 +6,9 @@ They can coexist in the same feed, and `_podcast` does not satisfy Apple's requi
 
 ## Audited sources
 
-The Podcasting 2.0 implementation was audited on July 12, 2026 against [`Podcastindex-org/podcast-namespace` commit `c0ff5caa3729610362ee93f8034454fa41f3c493`](https://github.com/Podcastindex-org/podcast-namespace/tree/c0ff5caa3729610362ee93f8034454fa41f3c493).
+The Podcasting 2.0 implementation was last audited on December 13, 2026 against [`Podcastindex-org/podcast-namespace` commit `d4036dcb1047ad654682e1142734e3acf2c13f37`](https://github.com/Podcastindex-org/podcast-namespace/tree/d4036dcb1047ad654682e1142734e3acf2c13f37).
 The canonical namespace URL is [`https://podcastindex.org/namespace/1.0`](https://podcastindex.org/namespace/1.0).
-The locked tag index is the [Podcasting 2.0 namespace specification](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/1.0.md).
+The locked tag index is the [Podcasting 2.0 namespace specification](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/1.0.md).
 
 Apple behavior was audited against these current sources:
 
@@ -61,49 +61,49 @@ The current Apple profile emits these item tags when applicable:
 
 Apple no longer supports `itunes:owner`, and the current tag reference no longer includes `itunes:subtitle`, `itunes:summary`, item-level `itunes:author`, or `itunes:isClosedCaptioned`.
 Set `legacyITunesTags: true` to preserve those historical tags for clients that still consume them.
-Use [`podcast:transcript`](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/transcript.md) with `rel="captions"` instead of `itunes:isClosedCaptioned`.
+Use [`podcast:transcript`](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/transcript.md) with `rel="captions"` instead of `itunes:isClosedCaptioned`.
 
 ## Podcasting 2.0 support matrix
 
-The deprecated [`podcast:images`](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/images-%28deprecated%29.md) tag is intentionally not emitted.
+The deprecated [`podcast:images`](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/images-%28deprecated%29.md) tag is intentionally not emitted.
 
 | Tag | Parent | JSON property | Specification URL |
 | --- | --- | --- | --- |
-| `podcast:alternateEnclosure` | item, live item | `alternate_enclosures` | [Alternate Enclosure](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/alternate-enclosure.md) |
-| `podcast:block` | channel | `blocks` | [Block](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/block.md) |
-| `podcast:chapters` | item | `chapters` | [Chapters](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/chapters.md) |
-| `podcast:chat` | channel, item, live item | `chat` | [Chat](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/chat.md) |
-| `podcast:contentLink` | item, live item | `content_links` | [Content Link](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/content-link.md) |
-| `podcast:episode` | item | `episode` | [Episode](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/episode.md) |
-| `podcast:funding` | channel, item, live item | `funding` | [Funding](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/funding.md) |
-| `podcast:guid` | channel | `guid` | [GUID](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/guid.md) |
-| `podcast:image` | channel, item, live item | `images` | [Image](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/image.md) |
-| `podcast:integrity` | alternate enclosure | `integrity` | [Integrity](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/integrity.md) |
-| `podcast:license` | channel, item | `license` | [License](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/license.md) |
-| `podcast:liveItem` | channel | `live_items` | [Live Item](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/live-item.md) |
-| `podcast:location` | channel, item, live item | `locations` | [Location](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/location.md) |
-| `podcast:locked` | channel | `locked` | [Locked](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/locked.md) |
-| `podcast:medium` | channel | `medium` | [Medium](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/medium.md) |
-| `podcast:person` | channel, item, live item | `people` | [Person](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/person.md) |
-| `podcast:podping` | channel | `podping` | [Podping](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/podping.md) |
-| `podcast:podroll` | channel | `podroll` | [Podroll](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/podroll.md) |
-| `podcast:publisher` | channel | `publisher` | [Publisher](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/publisher.md) |
-| `podcast:remoteItem` | channel and nested parents | `remote_items`, `podroll`, `publisher`, `remote_item` | [Remote Item](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/remote-item.md) |
-| `podcast:season` | item | `season` | [Season](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/season.md) |
-| `podcast:socialInteract` | channel, item | `social_interactions` | [Social Interact](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/social-interact.md) |
-| `podcast:soundbite` | item | `soundbites` | [Soundbite](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/soundbite.md) |
-| `podcast:source` | alternate enclosure | `sources` | [Source](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/source.md) |
-| `podcast:trailer` | channel | `trailers` | [Trailer](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/trailer.md) |
-| `podcast:transcript` | item | `transcripts` | [Transcript](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/transcript.md) |
-| `podcast:txt` | channel, item | `text` | [TXT](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/txt.md) |
-| `podcast:updateFrequency` | channel | `update_frequency` | [Update Frequency](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/update-frequency.md) |
-| `podcast:value` | channel, item | `values` | [Value](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/value.md) |
-| `podcast:valueRecipient` | value and value time split | `recipients` | [Value Recipient](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/value-recipient.md) |
-| `podcast:valueTimeSplit` | value | `time_splits` | [Value Time Split](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/value-time-split.md) |
+| `podcast:alternateEnclosure` | item, live item | `alternate_enclosures` | [Alternate Enclosure](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/alternate-enclosure.md) |
+| `podcast:block` | channel | `blocks` | [Block](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/block.md) |
+| `podcast:chapters` | item | `chapters` | [Chapters](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/chapters.md) |
+| `podcast:chat` | channel, item, live item | `chat` | [Chat](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/chat.md) |
+| `podcast:contentLink` | item, live item | `content_links` | [Content Link](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/content-link.md) |
+| `podcast:episode` | item | `episode` | [Episode](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/episode.md) |
+| `podcast:funding` | channel, item, live item | `funding` | [Funding](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/funding.md) |
+| `podcast:guid` | channel | `guid` | [GUID](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/guid.md) |
+| `podcast:image` | channel, item, live item | `images` | [Image](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/image.md) |
+| `podcast:integrity` | alternate enclosure | `integrity` | [Integrity](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/integrity.md) |
+| `podcast:license` | channel, item | `license` | [License](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/license.md) |
+| `podcast:liveItem` | channel | `live_items` | [Live Item](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/live-item.md) |
+| `podcast:location` | channel, item, live item | `locations` | [Location](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/location.md) |
+| `podcast:locked` | channel | `locked` | [Locked](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/locked.md) |
+| `podcast:medium` | channel | `medium` | [Medium](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/medium.md) |
+| `podcast:person` | channel, item, live item | `people` | [Person](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/person.md) |
+| `podcast:podping` | channel | `podping` | [Podping](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/podping.md) |
+| `podcast:podroll` | channel | `podroll` | [Podroll](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/podroll.md) |
+| `podcast:publisher` | channel | `publisher` | [Publisher](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/publisher.md) |
+| `podcast:remoteItem` | channel and nested parents | `remote_items`, `podroll`, `publisher`, `remote_item` | [Remote Item](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/remote-item.md) |
+| `podcast:season` | item | `season` | [Season](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/season.md) |
+| `podcast:socialInteract` | channel, item | `social_interactions` | [Social Interact](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/social-interact.md) |
+| `podcast:soundbite` | item | `soundbites` | [Soundbite](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/soundbite.md) |
+| `podcast:source` | alternate enclosure | `sources` | [Source](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/source.md) |
+| `podcast:trailer` | channel | `trailers` | [Trailer](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/trailer.md) |
+| `podcast:transcript` | item | `transcripts` | [Transcript](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/transcript.md) |
+| `podcast:txt` | channel, item | `text` | [TXT](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/txt.md) |
+| `podcast:updateFrequency` | channel | `update_frequency` | [Update Frequency](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/update-frequency.md) |
+| `podcast:value` | channel, item | `values` | [Value](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/value.md) |
+| `podcast:valueRecipient` | value and value time split | `recipients` | [Value Recipient](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/value-recipient.md) |
+| `podcast:valueTimeSplit` | value | `time_splits` | [Value Time Split](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/value-time-split.md) |
 
 ## Assigning a podcast GUID
 
-The optional channel-level `_podcast.guid` sets [`podcast:guid`](https://github.com/Podcastindex-org/podcast-namespace/blob/c0ff5caa3729610362ee93f8034454fa41f3c493/docs/tags/guid.md), which identifies the show independently of its host or feed URL.
+The optional channel-level `_podcast.guid` sets [`podcast:guid`](https://github.com/Podcastindex-org/podcast-namespace/blob/d4036dcb1047ad654682e1142734e3acf2c13f37/docs/tags/guid.md), which identifies the show independently of its host or feed URL.
 It is not the RSS item `<guid>`, which comes from the JSON Feed item's `id`.
 
 1. Preserve the GUID already published in the RSS feed; that value is canonical.
@@ -131,6 +131,11 @@ The JSON Schema describes this package's JSON Feed extension API rather than cla
 3. Recheck Apple's RSS requirements, validator guidance, category list, artwork rules, transcript support, and chapter support.
 4. Update the extension schema, serializer, complete fixture, public types, this support matrix, README, and migration guide together.
 5. Run `npm test`, declaration generation, packed-package type checks, minimum-Node tests, and external feed validation.
+
+The scheduled audit runs both checks on the default branch and posts the latest results to a single GitHub tracking issue when either check fails.
+A later run updates that issue and closes any duplicate audit issues as superseded; a clean run closes outstanding audit issues.
+The job still fails when it finds drift or cannot complete a check, and the issue links to the workflow log.
+Review the reported upstream changes before refreshing pins or generated data.
 
 Run `node scripts/generate-apple-podcast-categories.js --check` to compare the checked-in RSS category names with Apple's current list without changing files.
 If the list changes, run `node scripts/generate-apple-podcast-categories.js --write`, review the generated diff, and update migration guidance for any removed pairs.
