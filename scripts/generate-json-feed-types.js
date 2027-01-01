@@ -85,6 +85,8 @@ async function readSchema (filename) {
  * json-schema-to-typescript cannot express JSON Schema pattern properties as
  * template-literal keys. Broaden extension properties to `unknown` in the
  * generated TypeScript while keeping the vendored schemas unchanged.
+ * Its oneOf handling also makes both content fields required for JSON Feed
+ * items, so omit that constraint from the TypeScript output.
  *
  * @param {Record<string, any>} schema
  * @returns {Record<string, any>}
@@ -93,6 +95,14 @@ function adaptSchema (schema) {
   const clone = structuredClone(schema)
 
   visit(clone, value => {
+    if (
+      value['properties']?.['content_html'] &&
+      value['properties']?.['content_text'] &&
+      value['oneOf']
+    ) {
+      delete value['oneOf']
+    }
+
     if (value['patternProperties']) {
       delete value['patternProperties']
       value['additionalProperties'] = true
